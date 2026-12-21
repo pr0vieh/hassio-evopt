@@ -1,5 +1,5 @@
 {
-  "name": "evopt Home Assistant Add-ons",
-  "url": "https://github.com/thecem/hassio-evopt",
-  "maintainer": "thecem"
+  "name": "evcc optimizer (experimental)",
+  "url": "https://github.com/pr0vieh/hassio-evopt",
+  "maintainer": "pr0vieh"
 }

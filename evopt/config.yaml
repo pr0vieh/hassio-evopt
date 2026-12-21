@@ -1,9 +1,9 @@
 ---
-name: evopt
-version: "0.1.32"
+name: evcc optimizer (experimental)
+version: "0.1.0"
 slug: evopt
-description: Optimierer für Ladevorgänge (evopt) als Home Assistant Add-on
-url: https://github.com/andig/evopt
+description: Experimenteller lokaler Optimizer für evcc
+url: https://github.com/pr0vieh/hassio-evopt
 panel_icon: mdi:flask-outline
 arch: 
   - amd64
@@ -14,16 +14,10 @@ legacy: true
 stage: experimental
 init: false
 watchdog: http://[HOST]:[PORT:7050]/optimize/health
-image: litithio/evopt
 show_in_sidebar: false
 ports:
   7050/tcp: 7050
 ports_description:
   7050/tcp: "evopt HTTP API"
-map:
-  - type: addon_config
-    read_only: false
-  - type: homeassistant_config
-    read_only: false
 ingress: false
 host_network: true

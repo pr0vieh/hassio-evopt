@@ -1,91 +1,40 @@
-# EVOpt Home Assistant Addon
+# evcc optimizer als Home Assistant App
 
-Dieses Home Assistant Addon bietet eine bequeme Möglichkeit, die [EVOpt](https://github.com/andig/evopt)-Lösung lokal als Addon in Home Assistant zu betreiben. EVOpt ist eine Optimierungslösung für das Laden von Elektrofahrzeugen, die in Kombination mit [evcc.io/evcc](https://github.com/evcc-io/evcc) verwendet werden kann.
+Experimenteller Fork von [thecem/hassio-evopt](https://github.com/thecem/hassio-evopt).
+Die App startet das offizielle Image [evcc/optimizer](https://hub.docker.com/r/evcc/optimizer)
+lokal. Der Optimizer und seine Anbindung an evcc sind experimentell.
 
----
-
-## Über EVOpt
-
-EVOpt ist eine Software, um intelligentes, dynamisches Laden von Elektrofahrzeugen basierend auf verschiedenen Parametern, einschließlich Energiepreisen, Verfügbarkeiten und Ladebedarfen, zu optimieren. 
-
-Die Kombination mit [evcc.io/evcc](https://github.com/evcc-io/evcc) ermöglicht das simple und effiziente Management der Ladeinfrastruktur.
-
----
-
-## Features
-
-- Integration in Home Assistant als eigenständiges Addon
-- Optimierung der Ladezeiten und -mengen für Elektrofahrzeuge
-- Nutzung von Daten und Steuerfunktionen von evcc
-- Automatische Anpassung an variable Stromtarife und Energieflüsse
-
----
+Die App verwendet den festen Image-Tag
+`4ff48e6ffb7115bccffeaa47c1ccf37b11da7d01` und dessen Digest. Dieser Stand
+unterstützt die Berücksichtigung von Prognoseunsicherheit. Es ist kein
+nummerierter Optimizer-Release; die App-Versionsnummer ist unabhängig davon.
+Home Assistant baut die App bei Installation und Updates auf dem Gerät.
+Ein neuer Image-Stand muss geprüft und manuell in `evopt/Dockerfile`
+eingetragen werden; für ein App-Update muss auch die Versionsnummer in
+`evopt/config.yaml` erhöht werden. Es gibt keine automatische Image-Pflege.
 
 ## Installation
 
-1. Füge das EVOpt Addon-Repository in Home Assistant hinzu:
+1. In Home Assistant unter **Einstellungen → Apps → App installieren →
+   Menü → Repositorys** `https://github.com/pr0vieh/hassio-evopt` hinzufügen.
+2. **evcc optimizer (experimental)** installieren und starten. Optional den
+   Watchdog aktivieren.
+3. In der Konfiguration der evcc-App die Option `OPTIMIZER_URI` auf
+   `http://localhost:7050` setzen und evcc neu starten.
+4. Unter **Konfiguration → Experimentell** und **Optimizer** in evcc die
+   gewünschten Funktionen prüfen.
 
-   Repository URL:
-   ```
-   https://github.com/thecem/hassio-evopt
-   ```
+Die App verwendet das Host-Netzwerk und Port 7050. Andere Optimizer-Dienste
+auf diesem Port müssen vorher gestoppt werden. Bei einem Wechsel von einer
+anderen App auch deren automatischen Start ausschalten. Der API-Port ist im
+lokalen Netzwerk erreichbar und sollte nicht ins Internet freigegeben werden.
 
-2. Suche in der Addon-Liste nach "EVOpt" und installiere das Addon.
+Je nach evcc-Einstellung kann der Optimizer die Hausbatterie und Ladepunkte
+automatisch steuern. Die vorhandenen Einstellungen und Ladepläne vor und
+nach einem Wechsel überprüfen.
 
-3. Konfiguriere das Addon über das Home Assistant Addon Panel (siehe Konfiguration unten).
+## Betrieb
 
-4. Starte das Addon.
-
----
-
-## Konfiguration
-
-Die Konfiguration erfolgt über die `config`-Sektion des Addons, z.B. in der `options`:
-
-```
-# Beispiel-Konfiguration (anpassen nach Bedarf)
-evcc_api_url: "http://localhost:7070/api"  # URL zur evcc API
-charging_mode: "optimiert"                 # Beispiel-Parameter
-max_current: 16                            # Maximale Stromstärke in Ampere
-tariffs:
-  - "tag"
-  - "nacht"
-```
-
-Für eine vollständige Beschreibung der Parameter und deren Bedeutung empfiehlt sich die Lektüre der evcc-Dokumentation unter:  
-[https://github.com/evopt/evopt](https://github.com/andig/evopt)
-
----
-
-## Verwendung
-
-Nach der Konfiguration und dem Start des Addons kommuniziert EVOpt mit evcc, um Ladeprofile für Elektrofahrzeuge optimal zu steuern. Die Steuerung erfolgt automatisch und passt sich an Deine individuellen Anforderungen und Stromtarife an.
-
----
-
-## Links
-- evopt Repository: [https://github.com/andig/evopt](https://github.com/andig/evopt)
-- EVOpt Repository: [https://github.com/thecem/hassio-evopt](https://github.com/thecem/hassio-evopt)
-- evcc Repository: [https://github.com/evcc-io/evcc](https://github.com/evcc-io/evcc)
-
----
-
-## Disccussion
-
-https://github.com/evcc-io/evcc/discussions/
-
----
-
-## Support & Mitwirkung
-
-Für Support, Fragen oder Beiträge zum Projekt besuche bitte das Repository und öffne gegebenenfalls Issues oder Pull Requests.
-
----
-
-## Lizenz
-
-Informationen zur Lizenz des Addons sind im Repository zu finden.
-
----
-
-*Dieses Addon ist eine Ergänzung zur evcc-Projektlösung für intelligente Elektrofahrzeugladeoptimierung in Home Assistant.*
+Der Health-Endpunkt lautet `http://localhost:7050/optimize/health`. Ein
+erfolgreicher Health-Check bestätigt die Erreichbarkeit, nicht die Qualität
+oder Vollständigkeit eines Ladeplans. Ergebnisse und Protokolle in evcc prüfen.
